@@ -1,0 +1,46 @@
+{
+  "Grocery_and_Gourmet_Food": {
+    "csv_sha256": {
+      "train": "026610b38a04930b84468cd6a7407ec9de52393d42eff910d9783856f21adaa6",
+      "dev": "524aeba840c7170281902406f394071bb8d4d8ffc4185d80ed7d1bc3ab03de32",
+      "test": "9d5591a373a17575f2988f5b5951fa5027fb695c53ce0f857f9497168db51f20"
+    },
+    "dev": {
+      "n": 14681,
+      "prefix_and_mask_matches": 14681,
+      "batch_maxima": {
+        "50": 29
+      }
+    },
+    "test_items_eligible_as_negatives_in_dev": 14681,
+    "test": {
+      "n": 14681,
+      "prefix_and_mask_matches": 14681,
+      "batch_maxima": {
+        "50": 29
+      }
+    }
+  },
+  "ML_1M_Seq": {
+    "csv_sha256": {
+      "train": "1b2bbf66f9ee2be4e5812925f47cbcd9a98db9d8cf3d84d3488c15a4f9240a07",
+      "dev": "9ffb239c49beeedb433e16dc3b5b49bb3361b83057a641874a17344b958b7a88",
+      "test": "cbe54106951184624bc5fe14ffc79d4086dfedd6b8736d380560661df02061d6"
+    },
+    "dev": {
+      "n": 6040,
+      "prefix_and_mask_matches": 6040,
+      "batch_maxima": {
+        "50": 12
+      }
+    },
+    "test_items_eligible_as_negatives_in_dev": 6040,
+    "test": {
+      "n": 6040,
+      "prefix_and_mask_matches": 6040,
+      "batch_maxima": {
+        "50": 12
+      }
+    }
+  }
+}

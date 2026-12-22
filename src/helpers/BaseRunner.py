@@ -245,7 +245,15 @@ class BaseRunner(object):
 		if dataset.model.test_all:
 			rows, cols = list(), list()
 			for i, u in enumerate(dataset.data['user_id']):
-				clicked_items = list(dataset.corpus.train_clicked_set[u] | dataset.corpus.residual_clicked_set[u])
+				if 'position' in dataset.data and hasattr(dataset.corpus, 'user_his'):
+					pos = int(dataset.data['position'][i])
+					seen = {v[0] for v in dataset.corpus.user_his[u][:pos]}
+				else:
+					seen = set(dataset.corpus.train_clicked_set[u])
+					if dataset.phase == 'test':
+						seen.update(dataset.corpus.residual_clicked_set[u])
+				seen.add(int(dataset.data['item_id'][i]))
+				clicked_items = list(seen)
 				idx = list(np.ones_like(clicked_items) * i)
 				rows.extend(idx)
 				cols.extend(clicked_items)

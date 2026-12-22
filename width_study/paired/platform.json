@@ -1,0 +1,10 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.5.1+cu121",
+  "cuda": "12.1",
+  "python": "3.11.18",
+  "warmup": 12,
+  "repeats": 9,
+  "calls_per_repeat": 10,
+  "fp32": true
+}

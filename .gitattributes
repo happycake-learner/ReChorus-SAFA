@@ -1,0 +1,4 @@
+data/*/*.csv text eol=crlf
+*.pt binary
+*.npy binary
+*.sh text eol=lf

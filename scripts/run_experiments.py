@@ -68,7 +68,7 @@ def load_corpus(dataset: str):
 class TensorSeqCache:
     """
     Pre-materializes ReChorus SeqReader splits into contiguous torch Tensors once per dataset.
-    Mathematically 100% identical to SequentialModel.Dataset + BaseRunner.fit/predict,
+    Use the complete chronological prefix for full-catalog candidate filtering,
     removing ~45s/epoch of Python list-comprehension CPU overhead on large datasets like ML-1M.
     """
 
@@ -112,10 +112,11 @@ class TensorSeqCache:
                 'n': N,
             }
             if phase != 'train':
-                # Precompute clicked mask indices matching BaseRunner.predict (test_all=1)
+                # Only prefix items and the duplicate of the separately scored target are masked.
                 rows, cols = [], []
                 for idx, u in enumerate(uids):
-                    clicked = corpus.train_clicked_set[int(u)] | corpus.residual_clicked_set[int(u)]
+                    clicked = set(user_item_seq[int(u)][:int(poss[idx])])
+                    clicked.add(int(iids[idx]))
                     rows.extend([idx] * len(clicked))
                     cols.extend(clicked)
                 entry['mask_rows'] = np.array(rows, dtype=np.int64)
@@ -308,6 +309,8 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
     if os.path.exists(out_json) and not force:
         with open(out_json, 'r', encoding='utf-8') as f:
             res = json.load(f)
+        if res.get('protocol') != 'prefix-v1' or res['config'] != cfg:
+            raise ValueError(f'Incompatible previous result {run_id}. Use a fresh folder or --force.')
         print(f'[SKIP] {run_id}: NDCG@10={res["test"]["NDCG@10"]:.4f}, HR@10={res["test"]["HR@10"]:.4f}', flush=True)
         return res
 
@@ -340,7 +343,8 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
 
     model = model_cls(args, corpus).to(args.device)
     n_params = model.count_variables()
-    optimizer = torch.optim.Adam(model.customize_parameters(), lr=args.lr, weight_decay=args.l2)
+    optimizer = torch.optim.Adam(model.customize_parameters(), lr=args.lr, weight_decay=args.l2,
+                                 betas=(0.9, cfg.get('adam_beta2', 0.999)))
     runner = BaseRunner(args)
 
     loss_type = getattr(model, 'loss_type', 'bpr')
@@ -364,7 +368,7 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
         dev_res, _ = eval_predictions_with_ranks(dev_preds, topks=(10,))
         main_val = dev_res['NDCG@10']
         main_metric_results.append(main_val)
-        is_best = (main_val == max(main_metric_results))
+        is_best = (epoch == 0 or main_val > max(main_metric_results[:-1]))
         if is_best:
             model.save_model(ckpt_path)
 
@@ -379,7 +383,7 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
         print(f'  Ep {epoch + 1:02d}/{args.epoch:02d} | loss={loss:.4f} [{train_sec:.1f}s] | '
               f'dev HR@10={dev_res["HR@10"]:.4f} NDCG@10={dev_res["NDCG@10"]:.4f}{star}', flush=True)
 
-        if args.early_stop > 0 and runner.eval_termination(main_metric_results):
+        if args.early_stop > 0 and epoch - int(np.argmax(main_metric_results)) >= args.early_stop:
             print(f'  Early stopped at epoch {epoch + 1}', flush=True)
             break
 
@@ -409,6 +413,7 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
     infer_ms = measure_inference_latency_fast(model, cache, args.eval_batch_size)
 
     result = {
+        'protocol': 'prefix-v1',
         'run_id': run_id,
         'model_name': model_name,
         'dataset': dataset,
@@ -458,9 +463,9 @@ def get_suite_jobs(suite: str):
         seeds = [2024, 2025, 2026]
         for seed in seeds:
             jobs.append((f'grocery_GRU4Rec_bpr_s{seed}', 'GRU4Rec', 'Grocery_and_Gourmet_Food',
-                         {**g_common, 'hidden_size': 64, 'dropout': 0.2, 'loss_type': 'bpr', 'epoch': 60, 'early_stop': 10, 'random_seed': seed}))
+                         {**g_common, 'hidden_size': 64, 'loss_type': 'bpr', 'random_seed': seed}))
             jobs.append((f'grocery_SASRec_bpr_s{seed}', 'SASRec', 'Grocery_and_Gourmet_Food',
-                         {**g_common, 'num_layers': 2, 'num_heads': 2, 'dropout': 0.2, 'loss_type': 'bpr', 'epoch': 60, 'early_stop': 10, 'random_seed': seed}))
+                         {**g_common, 'num_layers': 2, 'num_heads': 2, 'loss_type': 'bpr', 'random_seed': seed}))
             jobs.append((f'grocery_GRU4Rec_ce_s{seed}', 'GRU4Rec', 'Grocery_and_Gourmet_Food',
                          {**g_common, 'hidden_size': 64, 'loss_type': 'ce', 'random_seed': seed}))
             jobs.append((f'grocery_NARM_ce_s{seed}', 'NARM', 'Grocery_and_Gourmet_Food',
@@ -505,9 +510,9 @@ def get_suite_jobs(suite: str):
         seeds = [2024, 2025, 2026]
         for seed in seeds:
             jobs.append((f'ml1m_GRU4Rec_bpr_s{seed}', 'GRU4Rec', 'ML_1M_Seq',
-                         {**m_common, 'hidden_size': 64, 'dropout': 0.2, 'loss_type': 'bpr', 'epoch': 20, 'early_stop': 5, 'random_seed': seed}))
+                         {**m_common, 'hidden_size': 64, 'loss_type': 'bpr', 'random_seed': seed}))
             jobs.append((f'ml1m_SASRec_bpr_s{seed}', 'SASRec', 'ML_1M_Seq',
-                         {**m_common, 'num_layers': 2, 'num_heads': 2, 'dropout': 0.2, 'loss_type': 'bpr', 'epoch': 20, 'early_stop': 5, 'random_seed': seed}))
+                         {**m_common, 'num_layers': 2, 'num_heads': 2, 'loss_type': 'bpr', 'random_seed': seed}))
             jobs.append((f'ml1m_GRU4Rec_ce_s{seed}', 'GRU4Rec', 'ML_1M_Seq',
                          {**m_common, 'hidden_size': 64, 'loss_type': 'ce', 'random_seed': seed}))
             jobs.append((f'ml1m_NARM_ce_s{seed}', 'NARM', 'ML_1M_Seq',
