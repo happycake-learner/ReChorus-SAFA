@@ -4,6 +4,8 @@
 
 本项目在 [ReChorus](https://github.com/THUwangcy/ReChorus) 上复现 Cao 等人在 IEEE TKDE 2026 发表的 SAFA，研究同一段历史在不同输入宽度下的推荐变化。主实验复用框架的数据读取、模型接口与评测组件，通过 `scripts/run_experiments.py` 和 `width_study/train_suite.py` 执行。
 
+[图 1　输入宽度与参考滤波核](width_study/figures/overview.svg) · [图 3　SAFA+ 模型结构](width_study/figures/safa_plus.svg) · [图 2、4、5 绘图代码](width_study/plots.py)
+
 ## 研究问题
 
 右侧补零改变了 FFT 的变换长度。若保留前 7 个频点，宽度从 16 改为 50 时，最高保留频率就从每次交互 0.375 个周期变为 0.120 个周期。另一个现象与循环卷积的周期边界有关。宽度为 50 时，在末位的低频分量中，最早一次交互和前一次交互的滤波权重相等。
@@ -13,9 +15,9 @@
 
 ## 不同宽度下的首位变化率
 
-“自身”以本方法宽度 50 为参照，“原版”以原版 SAFA 宽度 50 为参照。实长指按有效历史长度分组、不补零。Grocery 选取历史不超过 16 的 13,056 名测试用户，ML-1M 选取历史不超过 32 的 978 名测试用户。每人依次与不同宽度、三个种子下的同一用户配对。
+“自身”以本方法宽度 50 为参照，“原版”以原版 SAFA 宽度 50 为参照。实际长度指按有效历史长度分组、不补零。Grocery 选取历史不超过 16 的 13,056 名测试用户，ML-1M 选取历史不超过 32 的 978 名测试用户。每人依次与不同宽度、三个种子下的同一用户配对。
 
-| 方法 | Grocery · 16（自身/原版） | Grocery · 实长（自身/原版） | ML-1M · 32（自身/原版） | ML-1M · 实长（自身/原版） |
+| 方法 | Grocery · 16（自身/原版） | Grocery · 实际长度（自身/原版） | ML-1M · 32（自身/原版） | ML-1M · 实际长度（自身/原版） |
 |---|---:|---:|---:|---:|
 | 原版 SAFA（固定频点） | 29.98% / 29.98% | 33.04% / 33.04% | 16.12% / 16.12% | 24.91% / 24.91% |
 | 去均值与平滑 | 0.35% / 12.55% | 12.88% / 21.59% | 1.57% / 17.83% | 13.29% / 19.70% |
@@ -26,7 +28,7 @@
 
 每种方法有 204,642 次配对，包含同一用户在不同宽度和种子下的重复比较。与原版宽度 50 相比，固定 50 点 FFT 和参考核的首位推荐均未改变，前十集合分别改变 1 次和 4 次。SAFA+ 与自身宽度 50 相比，首位和前十集合均未改变。重新训练后模型参数不同，跨模型的推荐差异不能单独归于补零。
 
-### 全物品库排序（`epoch=60, early_stop=8`，3 种子均值 ± 样本标准差）
+### 全物品库排序（`epoch=60, early_stop=8`，3 个随机种子均值 ± 样本标准差）
 
 | 模型（损失） | Grocery HR@10 | Grocery NDCG@10 | ML-1M HR@10 | ML-1M NDCG@10 |
 |---|---:|---:|---:|---:|
@@ -37,7 +39,7 @@
 | SAFA（原版 Focal） | 0.1043 | 0.0591 ± 0.0005 | 0.3367 | 0.1969 ± 0.0025 |
 | **SAFA+（本文）** | **0.1068** | **0.0606 ± 0.0001** | 0.3409 | **0.2004 ± 0.0022** |
 
-完整 105 次运行（含全部基线、3 种子组件消融及原文超参组）见 [scores.csv](width_study/summary/scores.csv)，配对 t 检验与 Holm 校正见 [paired_ndcg.csv](width_study/summary/paired_ndcg.csv)，时间戳稳健性检验见 [timestamps.csv](width_study/summary/timestamps.csv)。
+完整 105 次运行（含全部基线、3 个随机种子组件消融及原论文超参数组）见 [scores.csv](width_study/summary/scores.csv)，配对 t 检验与 Holm 校正见 [paired_ndcg.csv](width_study/summary/paired_ndcg.csv)，时间戳稳健性检验见 [timestamps.csv](width_study/summary/timestamps.csv)。
 
 表中为主要基线。消融结果也包含在 scores.csv 中，部分变体在单个数据集上的均值略高于完整模型。paired_ndcg.csv 中 p_holm 对六项主要比较校正，p_holm_all 包含补充比较。所有检验均先对每位用户的三个种子取均值，再按用户配对。
 
@@ -81,7 +83,7 @@ python src/main.py --model_name SAFA --dataset Grocery_and_Gourmet_Food --path d
 python src/main.py --model_name SAFAPlus --dataset Grocery_and_Gourmet_Food --path data/ --gpu '' --train 0 --save_final_results 0
 ```
 
-重跑全部 105 组训练（2 数据集 × 12 主模型 × 3 种子 + 2 数据集 × 5 消融变体 × 3 种子 + 3 种子 ML-1M 原文超参组，统一 `epoch=60, early_stop=8`）：
+重跑全部 105 组训练（2 数据集 × 12 主模型 × 3 个随机种子 + 2 数据集 × 5 消融变体 × 3 个随机种子 + 3 个随机种子 ML-1M 原文超参组，统一 `epoch=60, early_stop=8`）：
 
 ```bash
 for seed in 2024 2025 2026
@@ -90,7 +92,7 @@ do
   python width_study/paper_settings.py "$seed" --force
 done
 
-# 3. 跨宽度配对、验证审计、四路端到端与独立算子微基准、结果核验与绘图
+# 3. 跨宽度配对、验证集检查、四种推理方式与滤波步骤计时、结果核验与绘图
 python width_study/paired_width.py
 python width_study/audit_selection.py
 python width_study/benchmark.py
@@ -101,10 +103,10 @@ python width_study/plots.py
 
 ## 数据与文件说明
 
-验证时仅过滤训练历史，测试时再过滤验证物品。正例单列计分，并从物品库去掉其副本。输入最多保留 50 次交互，候选过滤使用全部已知历史。三种子为 2024、2025、2026，按验证集 NDCG@10 选择最优轮次，最多训练 60 轮，连续 8 轮未提高则停止。采样评测不用于报告主表。
+验证时仅过滤训练历史，测试时再过滤验证物品。正例单列计分，并从物品库去掉其副本。输入最多保留 50 次交互，候选过滤使用全部已知历史。三个随机种子为 2024、2025、2026，按验证集 NDCG@10 选择最优轮次，最多训练 60 轮，连续 8 轮未提高则停止。采样评测不用于报告主表。
 
 - `src/models/sequential/SAFA.py` 与 `SAFAPlus.py` 实现原版复现和改进模型。复现版在频域分支增加残差连接和层归一化。
 - `width_study/width_filter.py` 包含不同推理方式。固定 50 点 FFT 对应 local_fft，参考滤波核对应 kernel。
 - `results/{runs,checkpoints,ranks}` 分别保存每次训练的配置与验证记录、权重和全库目标名次。
-- `width_study/paired/` 保存逐宽度、逐种子的统计量、临界得分、验证集检查和推理计时。width 为 0 表示实长输入。vs_base_ 开头的字段与原版宽度 50 比较。
+- `width_study/paired/` 保存逐宽度、逐种子的统计量、临界得分、验证集检查和推理计时。width 为 0 表示按实际长度输入。vs_base_ 开头的字段与原版宽度 50 比较。
 - `width_study/report_stats.py` 从训练日志和权重重算累计训练时间与低通滤波系数。详见 [training_cost.json](width_study/summary/training_cost.json)。

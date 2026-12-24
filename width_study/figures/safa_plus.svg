@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1710" height="600" viewBox="0 0 1710 600">
+<rect x="0" y="0" width="1710" height="600" fill="#FFFFFF"/>
+<rect x="5.00" y="76.00" width="270.00" height="448.00" fill="#F3FAF8" stroke="#BFE2D9" stroke-width="1.5" rx="20" ry="20"/>
+<path d="M 25 76 L 255 76 Q 275 76 275 96 L 275 138 L 5 138 L 5 96 Q 5 76 25 76 Z" fill="#CFEBE4"/>
+<rect x="5.00" y="76.00" width="270.00" height="448.00" fill="none" stroke="#BFE2D9" stroke-width="1.5" rx="20" ry="20"/>
+<text x="140.00" y="108.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="25" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">输入嵌入</text>
+<text x="66.00" y="207.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="400" fill="#152E3B" text-anchor="middle" dominant-baseline="central">物品 eᵢ</text>
+<rect x="128.00" y="188.00" width="20.00" height="38.00" fill="#36A393" rx="3" ry="3"/>
+<rect x="151.00" y="188.00" width="20.00" height="38.00" fill="#A8DCD1" rx="3" ry="3"/>
+<rect x="174.00" y="188.00" width="20.00" height="38.00" fill="#137D76" rx="3" ry="3"/>
+<rect x="197.00" y="188.00" width="20.00" height="38.00" fill="#A8DCD1" rx="3" ry="3"/>
+<rect x="220.00" y="188.00" width="20.00" height="38.00" fill="#D8F0EB" rx="3" ry="3"/>
+<rect x="243.00" y="188.00" width="20.00" height="38.00" fill="#71C4B5" rx="3" ry="3"/>
+<text x="66.00" y="293.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="400" fill="#152E3B" text-anchor="middle" dominant-baseline="central">位置 pᵢ</text>
+<rect x="128.00" y="274.00" width="20.00" height="38.00" fill="#A8DCD1" rx="3" ry="3"/>
+<rect x="151.00" y="274.00" width="20.00" height="38.00" fill="#71C4B5" rx="3" ry="3"/>
+<rect x="174.00" y="274.00" width="20.00" height="38.00" fill="#D8F0EB" rx="3" ry="3"/>
+<rect x="197.00" y="274.00" width="20.00" height="38.00" fill="#137D76" rx="3" ry="3"/>
+<rect x="220.00" y="274.00" width="20.00" height="38.00" fill="#71C4B5" rx="3" ry="3"/>
+<rect x="243.00" y="274.00" width="20.00" height="38.00" fill="#A8DCD1" rx="3" ry="3"/>
+<text x="66.00" y="379.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="400" fill="#152E3B" text-anchor="middle" dominant-baseline="central">序列频次 aᵢ</text>
+<rect x="128.00" y="360.00" width="20.00" height="38.00" fill="#71C4B5" rx="3" ry="3"/>
+<rect x="151.00" y="360.00" width="20.00" height="38.00" fill="#D8F0EB" rx="3" ry="3"/>
+<rect x="174.00" y="360.00" width="20.00" height="38.00" fill="#36A393" rx="3" ry="3"/>
+<rect x="197.00" y="360.00" width="20.00" height="38.00" fill="#A8DCD1" rx="3" ry="3"/>
+<rect x="220.00" y="360.00" width="20.00" height="38.00" fill="#137D76" rx="3" ry="3"/>
+<rect x="243.00" y="360.00" width="20.00" height="38.00" fill="#D8F0EB" rx="3" ry="3"/>
+<text x="140.00" y="448.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#097D75" text-anchor="middle" dominant-baseline="central">相加后归一化</text>
+<text x="140.00" y="486.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">补零位置置零</text>
+<line x1="278.00" y1="300.00" x2="304.00" y2="300.00" stroke="#152E3B" stroke-width="3.7" stroke-linecap="round"/>
+<path d="M 301.00 291.50 L 317.00 300.00 L 301.00 308.50 Z" fill="#152E3B"/>
+<line x1="321.00" y1="144.00" x2="321.00" y2="456.00" stroke="#152E3B" stroke-width="3.7" stroke-linecap="round"/>
+<circle cx="321.00" cy="300.00" r="5.00" fill="#152E3B"/>
+<text x="299.00" y="273.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="21" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">C</text>
+<line x1="321.00" y1="144.00" x2="355.00" y2="144.00" stroke="#554C9C" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M 352.00 135.50 L 368.00 144.00 L 352.00 152.50 Z" fill="#554C9C"/>
+<line x1="321.00" y1="456.00" x2="355.00" y2="456.00" stroke="#C05C2D" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M 352.00 447.50 L 368.00 456.00 L 352.00 464.50 Z" fill="#C05C2D"/>
+<g transform="translate(-50 0)">
+<rect x="424.00" y="6.00" width="668.00" height="274.00" fill="#F5F3FB" stroke="#DAD6F0" stroke-width="1.6" rx="20" ry="20"/>
+<path d="M 444 6 L 1072 6 Q 1092 6 1092 26 L 1092 64 L 424 64 L 424 26 Q 424 6 444 6 Z" fill="#E6E3F7"/>
+<rect x="424.00" y="6.00" width="668.00" height="274.00" fill="none" stroke="#DAD6F0" stroke-width="1.6" rx="20" ry="20"/>
+<text x="758.00" y="36.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="23" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">各注意力头分别学习稀疏度</text>
+<rect x="442.00" y="86.00" width="134.00" height="114.00" fill="#FFFFFF" stroke="#CFC9EA" stroke-width="1.5" rx="12" ry="12"/>
+<text x="509.00" y="108.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">注意力输入</text>
+<text x="509.00" y="136.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.2" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">Q = C W<tspan font-size="10.9" baseline-shift="-22%">Q</tspan> + b<tspan font-size="10.9" baseline-shift="-22%">Q</tspan></text>
+<text x="509.00" y="160.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.2" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">K = C W<tspan font-size="10.9" baseline-shift="-22%">K</tspan> + b<tspan font-size="10.9" baseline-shift="-22%">K</tspan></text>
+<text x="509.00" y="184.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">V = C（复用）</text>
+<rect x="442.00" y="214.00" width="134.00" height="34.00" fill="#EAE7FA" stroke="#C6BFE6" stroke-width="1.1" rx="10" ry="10"/>
+<text x="509.00" y="231.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">独立线性投影</text>
+<line x1="581.00" y1="144.00" x2="599.00" y2="144.00" stroke="#554C9C" stroke-width="3.7" stroke-linecap="round"/>
+<path d="M 596.00 135.50 L 612.00 144.00 L 596.00 152.50 Z" fill="#554C9C"/>
+<rect x="618.00" y="88.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="640.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="662.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="684.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="706.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="618.00" y="110.00" width="19.50" height="19.50" fill="#D5D1EF"/>
+<rect x="640.00" y="110.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="662.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="684.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="706.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="618.00" y="132.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="640.00" y="132.00" width="19.50" height="19.50" fill="#ACA6E1"/>
+<rect x="662.00" y="132.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="684.00" y="132.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="706.00" y="132.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="618.00" y="154.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="640.00" y="154.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="662.00" y="154.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="684.00" y="154.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="706.00" y="154.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="618.00" y="176.00" width="19.50" height="19.50" fill="#D5D1EF"/>
+<rect x="640.00" y="176.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="662.00" y="176.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="684.00" y="176.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="706.00" y="176.00" width="19.50" height="19.50" fill="#857FCE"/>
+<text x="672.00" y="218.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">头 1 · α₁(S)</text>
+<rect x="768.00" y="88.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="790.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="812.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="834.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="856.00" y="88.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="768.00" y="110.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="790.00" y="110.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="812.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="834.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="856.00" y="110.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="768.00" y="132.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="790.00" y="132.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="812.00" y="132.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="834.00" y="132.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="856.00" y="132.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="768.00" y="154.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="790.00" y="154.00" width="19.50" height="19.50" fill="#D5D1EF"/>
+<rect x="812.00" y="154.00" width="19.50" height="19.50" fill="#584FAD"/>
+<rect x="834.00" y="154.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="856.00" y="154.00" width="19.50" height="19.50" fill="#E8E7F0"/>
+<rect x="768.00" y="176.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="790.00" y="176.00" width="19.50" height="19.50" fill="#FFFFFF" stroke="#DDD9EE" stroke-width="0.8"/>
+<rect x="812.00" y="176.00" width="19.50" height="19.50" fill="#857FCE"/>
+<rect x="834.00" y="176.00" width="19.50" height="19.50" fill="#D5D1EF"/>
+<rect x="856.00" y="176.00" width="19.50" height="19.50" fill="#584FAD"/>
+<text x="822.00" y="218.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">头 2 · α₂(S)</text>
+<line x1="744.00" y1="90.00" x2="744.00" y2="226.00" stroke="#D4CFE8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="746.00" y="254.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">由历史均值和长度预测 αₕ</text>
+<line x1="888.00" y1="144.00" x2="909.00" y2="144.00" stroke="#554C9C" stroke-width="3.7" stroke-linecap="round"/>
+<path d="M 906.00 135.50 L 922.00 144.00 L 906.00 152.50 Z" fill="#554C9C"/>
+<rect x="928.00" y="86.00" width="146.00" height="126.00" fill="#FFFFFF" stroke="#CFC9EA" stroke-width="1.5" rx="12" ry="12"/>
+<text x="1001.00" y="112.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">加权求和</text>
+<text x="1001.00" y="146.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.5" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">ReLU-FFN</text>
+<text x="1001.00" y="182.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.0" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">残差 + LN</text>
+<rect x="424.00" y="316.00" width="668.00" height="278.00" fill="#FFF7EE" stroke="#F2D9CB" stroke-width="1.6" rx="20" ry="20"/>
+<path d="M 444 316 L 1072 316 Q 1092 316 1092 336 L 1092 374 L 424 374 L 424 336 Q 424 316 444 316 Z" fill="#FBE3CF"/>
+<rect x="424.00" y="316.00" width="668.00" height="278.00" fill="none" stroke="#F2D9CB" stroke-width="1.6" rx="20" ry="20"/>
+<text x="758.00" y="346.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="23" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">固定变换长度的频域滤波</text>
+<line x1="460.00" y1="496.00" x2="460.00" y2="412.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="460.00" cy="412.00" r="4.60" fill="#D7834F"/>
+<line x1="479.00" y1="496.00" x2="479.00" y2="434.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="479.00" cy="434.00" r="4.60" fill="#D7834F"/>
+<line x1="498.00" y1="496.00" x2="498.00" y2="422.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="498.00" cy="422.00" r="4.60" fill="#D7834F"/>
+<line x1="517.00" y1="496.00" x2="517.00" y2="454.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="517.00" cy="454.00" r="4.60" fill="#D7834F"/>
+<line x1="536.00" y1="496.00" x2="536.00" y2="442.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="536.00" cy="442.00" r="4.60" fill="#D7834F"/>
+<line x1="555.00" y1="496.00" x2="555.00" y2="470.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="555.00" cy="470.00" r="4.60" fill="#D7834F"/>
+<line x1="574.00" y1="496.00" x2="574.00" y2="462.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="574.00" cy="462.00" r="4.60" fill="#D7834F"/>
+<line x1="593.00" y1="496.00" x2="593.00" y2="478.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="593.00" cy="478.00" r="4.60" fill="#D7834F"/>
+<line x1="612.00" y1="496.00" x2="612.00" y2="483.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="612.00" cy="483.00" r="4.60" fill="#D7834F"/>
+<line x1="631.00" y1="496.00" x2="631.00" y2="487.00" stroke="#D7834F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="631.00" cy="487.00" r="4.60" fill="#D7834F"/>
+<line x1="450.00" y1="497.00" x2="646.00" y2="497.00" stroke="#3B5060" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 454.00 403.04 L 455.53 403.28 L 457.07 403.54 L 458.60 403.82 L 460.13 404.13 L 461.67 404.45 L 463.20 404.80 L 464.73 405.17 L 466.27 405.57 L 467.80 406.00 L 469.33 406.46 L 470.87 406.96 L 472.40 407.49 L 473.93 408.05 L 475.47 408.66 L 477.00 409.30 L 478.53 409.99 L 480.07 410.72 L 481.60 411.49 L 483.13 412.32 L 484.67 413.19 L 486.20 414.12 L 487.73 415.10 L 489.27 416.14 L 490.80 417.23 L 492.33 418.38 L 493.87 419.58 L 495.40 420.84 L 496.93 422.16 L 498.47 423.54 L 500.00 424.98 L 501.53 426.47 L 503.07 428.01 L 504.60 429.61 L 506.13 431.25 L 507.67 432.95 L 509.20 434.68 L 510.73 436.45 L 512.27 438.26 L 513.80 440.09 L 515.33 441.95 L 516.87 443.83 L 518.40 445.72 L 519.93 447.62 L 521.47 449.52 L 523.00 451.41 L 524.53 453.30 L 526.07 455.17 L 527.60 457.01 L 529.13 458.83 L 530.67 460.62 L 532.20 462.37 L 533.73 464.08 L 535.27 465.74 L 536.80 467.36 L 538.33 468.92 L 539.87 470.43 L 541.40 471.89 L 542.93 473.29 L 544.47 474.63 L 546.00 475.92 L 547.53 477.15 L 549.07 478.32 L 550.60 479.43 L 552.13 480.49 L 553.67 481.49 L 555.20 482.44 L 556.73 483.34 L 558.27 484.18 L 559.80 484.98 L 561.33 485.73 L 562.87 486.43 L 564.40 487.09 L 565.93 487.71 L 567.47 488.29 L 569.00 488.83 L 570.53 489.34 L 572.07 489.82 L 573.60 490.26 L 575.13 490.67 L 576.67 491.06 L 578.20 491.41 L 579.73 491.75 L 581.27 492.06 L 582.80 492.35 L 584.33 492.62 L 585.87 492.86 L 587.40 493.10 L 588.93 493.31 L 590.47 493.51 L 592.00 493.70 L 593.53 493.87 L 595.07 494.03 L 596.60 494.17 L 598.13 494.31 L 599.67 494.44 L 601.20 494.55 L 602.73 494.66 L 604.27 494.76 L 605.80 494.86 L 607.33 494.94 L 608.87 495.02 L 610.40 495.10 L 611.93 495.16 L 613.47 495.23 L 615.00 495.29 L 616.53 495.34 L 618.07 495.39 L 619.60 495.44 L 621.13 495.48 L 622.67 495.52 L 624.20 495.55 L 625.73 495.59 L 627.27 495.62 L 628.80 495.65 L 630.33 495.67 L 631.87 495.70 L 633.40 495.72 L 634.93 495.74 L 636.47 495.76 L 638.00 495.78" fill="none" stroke="#097D75" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="548.00" y="524.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.5" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">去均值后做 FFT</text>
+<rect x="450.00" y="544.00" width="196.00" height="32.00" fill="#DFF3EE" stroke="#A6D9CD" stroke-width="1.2" rx="14" ry="14"/>
+<text x="548.00" y="560.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#097D75" text-anchor="middle" dominant-baseline="central">固定长度 M = 100</text>
+<line x1="656.00" y1="448.00" x2="682.00" y2="448.00" stroke="#C05C2D" stroke-width="3.7" stroke-linecap="round"/>
+<path d="M 679.00 439.50 L 695.00 448.00 L 679.00 456.50 Z" fill="#C05C2D"/>
+<path d="M 704.00 415.00 L 705.13 413.66 L 706.27 412.32 L 707.40 411.01 L 708.53 409.72 L 709.67 408.46 L 710.80 407.24 L 711.93 406.07 L 713.07 404.95 L 714.20 403.89 L 715.33 402.91 L 716.47 402.00 L 717.60 401.17 L 718.73 400.42 L 719.87 399.76 L 721.00 399.20 L 722.13 398.74 L 723.27 398.37 L 724.40 398.11 L 725.53 397.95 L 726.67 397.90 L 727.80 397.95 L 728.93 398.11 L 730.07 398.37 L 731.20 398.74 L 732.33 399.20 L 733.47 399.76 L 734.60 400.42 L 735.73 401.17 L 736.87 402.00 L 738.00 402.91 L 739.13 403.89 L 740.27 404.95 L 741.40 406.07 L 742.53 407.24 L 743.67 408.46 L 744.80 409.72 L 745.93 411.01 L 747.07 412.32 L 748.20 413.66 L 749.33 415.00 L 750.47 416.34 L 751.60 417.68 L 752.73 418.99 L 753.87 420.28 L 755.00 421.54 L 756.13 422.76 L 757.27 423.93 L 758.40 425.05 L 759.53 426.11 L 760.67 427.09 L 761.80 428.00 L 762.93 428.83 L 764.07 429.58 L 765.20 430.24 L 766.33 430.80 L 767.47 431.26 L 768.60 431.63 L 769.73 431.89 L 770.87 432.05 L 772.00 432.10 L 773.13 432.05 L 774.27 431.89 L 775.40 431.63 L 776.53 431.26 L 777.67 430.80 L 778.80 430.24 L 779.93 429.58 L 781.07 428.83 L 782.20 428.00 L 783.33 427.09 L 784.47 426.11 L 785.60 425.05 L 786.73 423.93 L 787.87 422.76 L 789.00 421.54 L 790.13 420.28 L 791.27 418.99 L 792.40 417.68 L 793.53 416.34 L 794.67 415.00 L 795.80 413.66 L 796.93 412.32 L 798.07 411.01 L 799.20 409.72 L 800.33 408.46 L 801.47 407.24 L 802.60 406.07 L 803.73 404.95 L 804.87 403.89 L 806.00 402.91 L 807.13 402.00 L 808.27 401.17 L 809.40 400.42 L 810.53 399.76 L 811.67 399.20 L 812.80 398.74 L 813.93 398.37 L 815.07 398.11 L 816.20 397.95 L 817.33 397.90 L 818.47 397.95 L 819.60 398.11 L 820.73 398.37 L 821.87 398.74 L 823.00 399.20 L 824.13 399.76 L 825.27 400.42 L 826.40 401.17 L 827.53 402.00 L 828.67 402.91 L 829.80 403.89 L 830.93 404.95 L 832.07 406.07 L 833.20 407.24 L 834.33 408.46 L 835.47 409.72 L 836.60 411.01 L 837.73 412.32 L 838.87 413.66 L 840.00 415.00" fill="none" stroke="#097D75" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 704.00 475.00 L 705.13 470.14 L 706.27 465.69 L 707.40 462.00 L 708.53 459.38 L 709.67 458.05 L 710.80 458.11 L 711.93 459.57 L 713.07 462.29 L 714.20 466.07 L 715.33 470.57 L 716.47 475.45 L 717.60 480.28 L 718.73 484.69 L 719.87 488.29 L 721.00 490.80 L 722.13 492.01 L 723.27 491.81 L 724.40 490.24 L 725.53 487.40 L 726.67 483.55 L 727.80 478.99 L 728.93 474.11 L 730.07 469.29 L 731.20 464.95 L 732.33 461.43 L 733.47 459.04 L 734.60 457.95 L 735.73 458.27 L 736.87 459.97 L 738.00 462.91 L 739.13 466.84 L 740.27 471.44 L 741.40 476.34 L 742.53 481.13 L 743.67 485.41 L 744.80 488.83 L 745.93 491.12 L 747.07 492.08 L 748.20 491.63 L 749.33 489.81 L 750.47 486.77 L 751.60 482.76 L 752.73 478.12 L 753.87 473.21 L 755.00 468.46 L 756.13 464.24 L 757.27 460.91 L 758.40 458.74 L 759.53 457.91 L 760.67 458.48 L 761.80 460.42 L 762.93 463.56 L 764.07 467.64 L 765.20 472.32 L 766.33 477.23 L 767.47 481.96 L 768.60 486.11 L 769.73 489.34 L 770.87 491.40 L 772.00 492.10 L 773.13 491.40 L 774.27 489.34 L 775.40 486.11 L 776.53 481.96 L 777.67 477.23 L 778.80 472.32 L 779.93 467.64 L 781.07 463.56 L 782.20 460.42 L 783.33 458.48 L 784.47 457.91 L 785.60 458.74 L 786.73 460.91 L 787.87 464.24 L 789.00 468.46 L 790.13 473.21 L 791.27 478.12 L 792.40 482.76 L 793.53 486.77 L 794.67 489.81 L 795.80 491.63 L 796.93 492.08 L 798.07 491.12 L 799.20 488.83 L 800.33 485.41 L 801.47 481.13 L 802.60 476.34 L 803.73 471.44 L 804.87 466.84 L 806.00 462.91 L 807.13 459.97 L 808.27 458.27 L 809.40 457.95 L 810.53 459.04 L 811.67 461.43 L 812.80 464.95 L 813.93 469.29 L 815.07 474.11 L 816.20 478.99 L 817.33 483.55 L 818.47 487.40 L 819.60 490.24 L 820.73 491.81 L 821.87 492.01 L 823.00 490.80 L 824.13 488.29 L 825.27 484.69 L 826.40 480.28 L 827.53 475.45 L 828.67 470.57 L 829.80 466.07 L 830.93 462.29 L 832.07 459.57 L 833.20 458.11 L 834.33 458.05 L 835.47 459.38 L 836.60 462.00 L 837.73 465.69 L 838.87 470.14 L 840.00 475.00" fill="none" stroke="#C05C2D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="772.00" y="524.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.5" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">取逆变换前 L 项</text>
+<text x="772.00" y="558.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.0" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">加回均值并分解</text>
+<line x1="852.00" y1="448.00" x2="875.00" y2="448.00" stroke="#C05C2D" stroke-width="3.7" stroke-linecap="round"/>
+<path d="M 872.00 439.50 L 888.00 448.00 L 872.00 456.50 Z" fill="#C05C2D"/>
+<rect x="894.00" y="392.00" width="180.00" height="126.00" fill="#FFFFFF" stroke="#EECFB9" stroke-width="1.5" rx="12" ry="12"/>
+<text x="984.00" y="420.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">高低频融合</text>
+<text x="984.00" y="456.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">Cₗ + β ⊙ Cₕ</text>
+<text x="984.00" y="492.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17.0" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">残差 + LN</text>
+<text x="984.00" y="548.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.0" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">可学习 (ω<tspan font-size="11.5" baseline-shift="-22%">c</tspan>, κ, β)</text>
+<line x1="1096.00" y1="144.00" x2="1216.00" y2="144.00" stroke="#554C9C" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="1096.00" y1="456.00" x2="1216.00" y2="456.00" stroke="#C05C2D" stroke-width="3.0" stroke-linecap="round"/>
+<text x="1146.00" y="118.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="21" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">A₁</text>
+<text x="1146.00" y="430.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="21" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">A₂</text>
+<line x1="1216.00" y1="144.00" x2="1216.00" y2="193.00" stroke="#554C9C" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M 1207.50 190.00 L 1216.00 206.00 L 1224.50 190.00 Z" fill="#554C9C"/>
+<line x1="1216.00" y1="456.00" x2="1216.00" y2="407.00" stroke="#C05C2D" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M 1207.50 410.00 L 1216.00 394.00 L 1224.50 410.00 Z" fill="#C05C2D"/>
+<path d="M 1126 300 A 90 90 0 0 1 1306 300 Z" fill="#E4E0F6"/>
+<path d="M 1126 300 A 90 90 0 0 0 1306 300 Z" fill="#FBE3CF"/>
+<circle cx="1216.00" cy="300.00" r="90.00" fill="none" stroke="#152E3B" stroke-width="2.8"/>
+<line x1="1128.00" y1="300.00" x2="1304.00" y2="300.00" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+<text x="1216.00" y="266.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20.5" font-weight="700" fill="#554C9C" text-anchor="middle" dominant-baseline="central">γ(S) A₁</text>
+<text x="1216.00" y="336.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20.5" font-weight="700" fill="#C05C2D" text-anchor="middle" dominant-baseline="central">(1 − γ) A₂</text>
+<text x="1216.00" y="46.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="23" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">动态门控</text>
+<text x="1216.00" y="502.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">均值、对数长度</text>
+<text x="1216.00" y="534.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="400" fill="#3B5060" text-anchor="middle" dominant-baseline="central">高频能量占比 ρ</text>
+<line x1="1310.00" y1="300.00" x2="1339.00" y2="300.00" stroke="#152E3B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M 1336.00 291.50 L 1352.00 300.00 L 1336.00 308.50 Z" fill="#152E3B"/>
+<rect x="1358.00" y="199.00" width="132.00" height="202.00" fill="#EEF6F6" stroke="#BFDBDB" stroke-width="2.0" rx="18" ry="18"/>
+<text x="1424.00" y="241.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">前馈网络</text>
+<text x="1424.00" y="300.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="23" font-weight="700" fill="#097D75" text-anchor="middle" dominant-baseline="central">GELU</text>
+<text x="1424.00" y="360.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="400" fill="#152E3B" text-anchor="middle" dominant-baseline="central">残差 + LN</text>
+<line x1="1494.00" y1="300.00" x2="1517.00" y2="300.00" stroke="#152E3B" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M 1514.00 291.50 L 1530.00 300.00 L 1514.00 308.50 Z" fill="#152E3B"/>
+</g><g transform="translate(-90 0)">
+<rect x="1574.00" y="76.00" width="221.00" height="448.00" fill="#F8FCFB" stroke="#BFE2D9" stroke-width="1.5" rx="20" ry="20"/>
+<path d="M 1594 76 L 1775 76 Q 1795 76 1795 96 L 1795 138 L 1574 138 L 1574 96 Q 1574 76 1594 76 Z" fill="#CFEBE4"/>
+<rect x="1574.00" y="76.00" width="221.00" height="448.00" fill="none" stroke="#BFE2D9" stroke-width="1.5" rx="20" ry="20"/>
+<text x="1684.50" y="108.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">下一物品预测</text>
+<line x1="1630.00" y1="164.00" x2="1630.00" y2="418.00" stroke="#3B5060" stroke-width="2.0" stroke-linecap="round"/>
+<text x="1604.00" y="188.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">A</text>
+<rect x="1633.00" y="174.00" width="138.00" height="28.00" fill="#137D76" rx="3" ry="3"/>
+<text x="1604.00" y="238.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">B</text>
+<rect x="1633.00" y="224.00" width="110.00" height="28.00" fill="#36A393" rx="3" ry="3"/>
+<text x="1604.00" y="288.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">C</text>
+<rect x="1633.00" y="274.00" width="82.00" height="28.00" fill="#71C4B5" rx="3" ry="3"/>
+<text x="1604.00" y="338.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">D</text>
+<rect x="1633.00" y="324.00" width="56.00" height="28.00" fill="#A8DCD1" rx="3" ry="3"/>
+<text x="1604.00" y="388.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#152E3B" text-anchor="middle" dominant-baseline="central">E</text>
+<rect x="1633.00" y="374.00" width="28.00" height="28.00" fill="#D8F0EB" rx="3" ry="3"/>
+<text x="1685.00" y="470.00" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#097D75" text-anchor="middle" dominant-baseline="central">全库排序</text>
+</g>
+</svg>

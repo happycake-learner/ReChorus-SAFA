@@ -58,11 +58,11 @@ def fig2():
 def fig4():
     frame=pd.concat([pd.read_csv(here/"paired"/f"width_{d}.csv") for d in ("grocery","ml1m")])
     f,a,b=layout(2.38)
-    for code,n,c,m in [("base","原版 SAFA",orange,"o"),("relative","相对截止",blue,"s"),("plus","SAFA+",teal,"^")]:
+    for code,n,c,m in [("base","原版 SAFA",orange,"o"),("relative","固定截止频率",blue,"s"),("kernel","参考滤波核",teal,"^")]:
         s=frame.query("dataset=='grocery' and method==@code and width>0").groupby("width").flip_pct
         a.errorbar(s.mean().index,s.mean(),yerr=s.std(),marker=m,color=c,capsize=2,ms=4,lw=1.55,label=n)
     a.set(xticks=[16,24,32,40],ylim=(-1.7,35),yticks=[0,10,20,30],xlim=(14,42),xlabel="输入宽度 L",ylabel="首位变化率（%）")
-    a.legend(loc="upper right",handlelength=1.45)
+    a.legend(loc="upper right",handlelength=1.45,fontsize=7.3,borderaxespad=.12,labelspacing=.3)
     a.set_title("（a）Grocery 上的首位变化率",pad=7)
     order=["base","both","kernel","plus_nocsl","plus"]
     x=np.arange(len(order))
@@ -72,7 +72,7 @@ def fig4():
         v=np.concatenate([g.get_group(k).values for k in order])
         b.scatter(np.repeat(x+offset,3),v,s=8,facecolor="white",edgecolor=c,lw=.65,zorder=5)
     b.set(xticks=x,xticklabels=["原版\nSAFA","去均值\n与平滑","参考核","SAFA+\n变长 FFT","SAFA+\n固定 FFT"],
-          ylabel="前十平均替换数（件）",ylim=(-.1,4.3),yticks=[0,1,2,3])
+          ylabel="前十平均替换数（个）",ylim=(-.1,4.3),yticks=[0,1,2,3])
     b.tick_params(axis="x",labelsize=7.6)
     b.legend(loc="upper center",ncol=2,columnspacing=1,handlelength=1.3)
     b.set_title("（b）按实际长度输入时的前十列表变化",pad=7)
