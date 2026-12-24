@@ -90,12 +90,16 @@ class SASRecBase(object):
 		u_v = his_vector.repeat(1,i_ids.shape[1]).view(i_ids.shape[0],i_ids.shape[1],-1)
 		i_v = i_vectors
 
+		target = feed_dict.get('target_item', None)
+		if target is None and i_ids is not None:
+			target = i_ids[:, 0]
+
 		return {
 			'prediction': prediction.view(batch_size, -1),
 			'u_v': u_v, 'i_v': i_v,
 			'user_repr': his_vector,
 			'seq_repr': his_vectors,
-			'target_item': feed_dict.get('target_item', None)
+			'target_item': target
 		}
 
 

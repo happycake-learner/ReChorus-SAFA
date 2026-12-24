@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "grocery",
+    "seed_a": 2024,
+    "seed_b": 2025,
+    "n": 13056,
+    "flips": 8074,
+    "flip_pct": 61.841299019607845,
+    "replacements": 5.206648284313726,
+    "changed_set": 12943
+  },
+  {
+    "dataset": "grocery",
+    "seed_a": 2024,
+    "seed_b": 2026,
+    "n": 13056,
+    "flips": 7907,
+    "flip_pct": 60.56219362745098,
+    "replacements": 5.209558823529412,
+    "changed_set": 12947
+  },
+  {
+    "dataset": "grocery",
+    "seed_a": 2025,
+    "seed_b": 2026,
+    "n": 13056,
+    "flips": 8098,
+    "flip_pct": 62.025122549019606,
+    "replacements": 5.294806985294118,
+    "changed_set": 12968
+  }
+]

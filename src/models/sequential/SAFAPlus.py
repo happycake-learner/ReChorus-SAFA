@@ -1,19 +1,24 @@
 # -*- coding: UTF-8 -*-
-""" SAFA+ (SAFAPlus): Hypothesis-Driven Principled Enhancement of SAFA
-Directly addresses three audited structural limitations in SAFA (IEEE TKDE 2026):
-  1. Leakage-Free Dual-Scale Frequency Embedding:
-       Fixes the 0%-repeat degeneracy of within-sequence frequency embedding (Eq. 2) on
-       standard non-repetitive benchmarks by adding training-only log-popularity buckets
-       floor(log2(1 + freq_train(i))) alongside within-sequence repeat counts.
-  2. Head-Wise Adaptive alpha-Entmax + Sequence-Adaptive Dual-Branch Gate gamma(S_t):
-       Replaces single-scalar alpha and static dataset-level gamma with per-head adaptive
-       sparsity alpha_h(S_t) in (1, 2) and a lightweight sequence/spectrum-conditioned
-       fusion gate gamma(S_t) in (0, 1).
-  3. Padding-Safe Mean-Centered Smooth Spectral Filter:
-       Eliminates zero-padding step discontinuities (DC-jump spectral leakage) by centering
-       valid tokens around their masked mean mu_S prior to FFT, and replaces the rigid
-       discrete brick-wall cutoff omega (which induces Gibbs ringing) with a learnable
-       smooth sigmoid low-pass filter M_k = sigmoid(kappa * (omega_c - u_k)).
+"""SAFA+: Width-Invariant and Adaptive Sparse Frequency-Aware Sequential Recommendation.
+
+Directly resolves both spectral and attention bottlenecks audited in SAFA (IEEE TKDE 2026):
+  1. Canonical-Scale Mean-Centered Linear Spectral Filter (CSL-Filter):
+       - Centers valid tokens around their masked mean mu_S to eliminate zero-padding
+         step discontinuities (DC spectral leakage).
+       - Evaluates the real FFT on a fixed canonical linear-convolution width M = 2 * max_his
+         (independent of batch padding width L), achieving:
+           (a) exact structural invariance (0.00% ranking flip) across all padding widths L >= len,
+           (b) complete elimination of circular boundary wrap-around between the oldest item c_0
+               and the most recent prediction item c_{len-1} on full-length sequences.
+       - Applies a learnable smooth low-pass transfer mask M_k = sigmoid(kappa * (omega_c - u_k))
+         over the fixed canonical normalized frequency grid u_k = k / (M // 2) in [0, 1].
+  2. Signed Linear QK Per-Head Adaptive Sparse Attention:
+       - Removes the ReLU dead-coordinate truncation on Q and adds a lightweight signed key
+         projection W_K while retaining SAFA's parameter-efficient V = C reuse, paired with
+         per-head adaptive sparsity alpha_h(S) in (1.01, 1.99) and attention dropout.
+  3. Width-Invariant Spectrum- & Length-Adaptive Dual-Branch Gate gamma(S):
+       - Dynamically balances sparse attention and spectral encoding using valid sequence mean,
+         normalized log-length, and canonical high-frequency energy ratio rho (all invariant to L).
 """
 
 import math
@@ -35,10 +40,12 @@ class SAFAPlusLayer(nn.Module):
         gamma_init: float,
         omega_init: int,
         max_his: int,
+        fft_mode: str = 'csl100',       # 'csl100' (M=2N linear), 'csl50' (M=N circular), 'orig' (dynamic width)
+        q_mode: str = 'qk_linear',      # 'qk_linear' (default SAFA+), 'relu' (vanilla SAFA Q-only ReLU)
         use_head_alpha: bool = True,
         use_dyn_gate: bool = True,
-        use_smooth_fft: bool = True,
-        entmax_iter: int = 25,
+        use_attn_drop: bool = True,
+        entmax_iter: int = 22,
     ):
         super().__init__()
         assert emb_size % num_heads == 0
@@ -48,37 +55,45 @@ class SAFAPlusLayer(nn.Module):
         self.gamma_init = gamma_init
         self.omega_init = omega_init
         self.max_his = max_his
+        self.fft_mode = fft_mode
+        self.q_mode = q_mode
         self.use_head_alpha = use_head_alpha
         self.use_dyn_gate = use_dyn_gate
-        self.use_smooth_fft = use_smooth_fft
+        self.use_attn_drop = use_attn_drop
         self.entmax_iter = entmax_iter
 
-        # (1) Sparse Self-Attention with Head-Wise Adaptive alpha_h(S_t)
+        # (1) Sparse Self-Attention
         self.W_q = nn.Linear(emb_size, emb_size, bias=True)
-        # Condition on [c_bar (D); norm_log_len (1)] -> H head alphas (or 1 scalar)
+        if q_mode == 'qk_linear':
+            self.W_k = nn.Linear(emb_size, emb_size, bias=True)
+
+        alpha_in_dim = emb_size + 1 if use_head_alpha else emb_size
         alpha_out = num_heads if use_head_alpha else 1
-        self.alpha_proj = nn.Linear(emb_size + 1, alpha_out, bias=True)
+        self.alpha_proj = nn.Linear(alpha_in_dim, alpha_out, bias=True)
+        self.attn_drop = nn.Dropout(dropout if use_attn_drop else 0.0)
         self.sam_w1 = nn.Linear(emb_size, emb_size)
         self.sam_w2 = nn.Linear(emb_size, emb_size)
         self.sam_drop = nn.Dropout(dropout)
         self.sam_ln = nn.LayerNorm(emb_size, eps=1e-12)
 
-        # (2) Padding-Safe Smooth Frequency-Aware Encoder
+        # (2) Canonical-Scale Mean-Centered Linear Spectral Filter (CSL-Filter)
         self.beta = nn.Parameter(torch.ones(1, 1, emb_size))
-        if use_smooth_fft:
-            # Learnable normalized cutoff omega_c in (0, 1) and sharpness kappa > 0
-            init_ratio = min(max(omega_init / max(max_his / 2.0, 1.0), 0.08), 0.85)
-            init_logit = math.log(init_ratio / (1.0 - init_ratio))
+        if fft_mode in ('csl50', 'csl100'):
+            self.fft_n = max_his if fft_mode == 'csl50' else 2 * max_his
+            freq_bins = self.fft_n // 2 + 1
+            # Initialize normalized cutoff u_c in (0, 1) to match SAFA's physical cutoff f_c = (omega - 0.5) / max_his
+            init_u = min(max(2.0 * (omega_init - 0.5) / float(max_his), 0.06), 0.85)
+            init_logit = math.log(init_u / (1.0 - init_u))
             self.omega_logit = nn.Parameter(torch.tensor(init_logit, dtype=torch.float32))
-            self.log_kappa = nn.Parameter(torch.tensor(math.log(10.0), dtype=torch.float32))
+            self.log_kappa = nn.Parameter(torch.tensor(math.log(12.0), dtype=torch.float32))
+            self.register_buffer('u_grid', torch.linspace(0.0, 1.0, steps=freq_bins, dtype=torch.float32))
         self.freq_drop = nn.Dropout(dropout)
         self.freq_ln = nn.LayerNorm(emb_size, eps=1e-12)
 
-        # (3) Sequence- & Spectrum-Adaptive Branch Gate gamma(S_t)
+        # (3) Sequence- & Spectrum-Adaptive Branch Gate gamma(S)
         gamma_clamped = min(max(gamma_init, 0.05), 0.95)
         self.gamma_base_logit = math.log(gamma_clamped / (1.0 - gamma_clamped))
         if use_dyn_gate:
-            # Condition on [c_bar (D); norm_log_len (1); hf_energy_ratio (1)]
             self.gate_proj = nn.Linear(emb_size + 2, 1, bias=True)
 
         # (4) Deep GELU FFN
@@ -90,6 +105,35 @@ class SAFAPlusLayer(nn.Module):
     def _split_heads(self, x: torch.Tensor):
         B, L, _ = x.shape
         return x.view(B, L, self.num_heads, self.d_k).transpose(1, 2)
+
+    def _proj_q(self, x: torch.Tensor):
+        if self.q_mode == 'relu':
+            return F.relu(self.W_q(x))
+        return self.W_q(x)
+
+    def _spectral_filter(self, c_masked: torch.Tensor, valid_mask: torch.Tensor, c_bar: torch.Tensor):
+        B, L, _ = c_masked.shape
+        if self.fft_mode == 'orig':
+            c_fft = torch.fft.rfft(c_masked, dim=1, norm='ortho')
+            w = min(self.omega_init, c_fft.shape[1])
+            lfc_fft = c_fft.clone()
+            lfc_fft[:, w:, :] = 0
+            lfc = torch.fft.irfft(lfc_fft, n=L, dim=1, norm='ortho')
+            hfc = c_masked - lfc
+            return lfc, hfc
+
+        # Valid-token mean centering eliminates step-edge DC jump and is invariant to batch width L.
+        mu_s = c_bar.unsqueeze(1)  # [B, 1, D]
+        z = (c_masked - mu_s) * valid_mask
+        # Fixed canonical FFT length M (100 for linear convolution, 50 for circular) guarantees exact width invariance.
+        z_fft = torch.fft.rfft(z, n=self.fft_n, dim=1, norm='ortho')
+        omega_c = torch.sigmoid(self.omega_logit)
+        kappa = self.log_kappa.exp().clamp(min=1.0, max=40.0)
+        lp_mask = torch.sigmoid(kappa * (omega_c - self.u_grid.to(c_masked.dtype))).view(1, -1, 1)
+        lfc_c = torch.fft.irfft(z_fft * lp_mask, n=self.fft_n, dim=1, norm='ortho')[:, :L, :]
+        lfc = (lfc_c + mu_s) * valid_mask
+        hfc = (z - lfc_c) * valid_mask
+        return lfc, hfc
 
     def forward(
         self,
@@ -106,65 +150,45 @@ class SAFAPlusLayer(nn.Module):
         batch_arange = torch.arange(B, device=c.device)
         diag = {}
 
-        # Masked sequence summary + normalized log-length feature
-        len_f = lengths.clamp(min=1).unsqueeze(-1).float()  # [B, 1]
-        c_bar = c_masked.sum(dim=1) / len_f                 # [B, D]
-        norm_len = torch.log1p(len_f) / math.log1p(float(self.max_his))  # [B, 1]
+        len_f = lengths.clamp(min=1).unsqueeze(-1).float()
+        c_bar = c_masked.sum(dim=1) / len_f
+        norm_len = torch.log1p(len_f) / math.log1p(float(self.max_his))
 
-        # ---- Branch 1: Head-Wise Adaptive Sparse Self-Attention ----
-        alpha_in = torch.cat([c_bar, norm_len], dim=-1)  # [B, D+1]
-        alpha = torch.sigmoid(self.alpha_proj(alpha_in)) * 0.98 + 1.01  # [B, H] or [B, 1]
+        # ---- Branch 1: Adaptive Sparse Self-Attention ----
+        alpha_in = torch.cat([c_bar, norm_len], dim=-1) if self.use_head_alpha else c_bar
+        alpha = torch.sigmoid(self.alpha_proj(alpha_in)) * 0.98 + 1.01
         alpha_4d = alpha.view(B, -1, 1, 1)
 
-        k = self._split_heads(c_masked)
-        v = self._split_heads(c_masked)
+        k_src = self.W_k(c_masked) * valid_mask if self.q_mode == 'qk_linear' else c_masked
+        k = self._split_heads(k_src)
+        v = self._split_heads(c_masked)  # Lightweight SAFA V = C reuse
 
         if last_only:
             c_last = c_masked[batch_arange, last_idx, :]
-            q_last = self._split_heads(F.relu(self.W_q(c_last)).unsqueeze(1))
+            q_last = self._split_heads(self._proj_q(c_last).unsqueeze(1))
             scores = torch.matmul(q_last, k.transpose(-2, -1)) / math.sqrt(self.d_k)
             attn = alpha_entmax(scores, alpha_4d, mask=key_valid, n_iter=self.entmax_iter)
+            attn = self.attn_drop(attn)
             a_alpha = torch.matmul(attn, v).transpose(1, 2).contiguous().view(B, D)
             sam_ffn = self.sam_w2(F.relu(self.sam_w1(a_alpha)))
             a1 = self.sam_ln(c_last + self.sam_drop(sam_ffn))
         else:
-            q = self._split_heads(F.relu(self.W_q(c_masked)))
+            q = self._split_heads(self._proj_q(c_masked))
             scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.d_k)
             attn = alpha_entmax(scores, alpha_4d, mask=attn_mask, n_iter=self.entmax_iter)
+            attn = self.attn_drop(attn)
             a_alpha = torch.matmul(attn, v).transpose(1, 2).contiguous().view(B, L, D)
             sam_ffn = self.sam_w2(F.relu(self.sam_w1(a_alpha)))
             a1 = self.sam_ln(c_masked + self.sam_drop(sam_ffn))
 
-        diag['alpha'] = alpha  # [B, H] or [B, 1]
+        diag['alpha'] = alpha
         diag['attn'] = attn
 
-        # ---- Branch 2: Padding-Safe Mean-Centered Smooth Spectral Encoder ----
-        if self.use_smooth_fft:
-            # Center valid tokens to eliminate step-edge DC jump at padding boundary
-            mu_s = c_bar.unsqueeze(1)  # [B, 1, D]
-            c_centered = (c_masked - mu_s) * valid_mask
-            c_fft = torch.fft.rfft(c_centered, dim=1, norm='ortho')
-            freq_len = c_fft.shape[1]
-            # Normalized frequency grid u_k in [0, 1]
-            u = torch.linspace(0.0, 1.0, steps=freq_len, device=c.device, dtype=c.dtype)
-            omega_c = torch.sigmoid(self.omega_logit)
-            kappa = self.log_kappa.exp().clamp(min=1.0, max=40.0)
-            lp_mask = torch.sigmoid(kappa * (omega_c - u)).view(1, freq_len, 1)
-            lfc_centered = torch.fft.irfft(c_fft * lp_mask, n=L, dim=1, norm='ortho')
-            lfc = (lfc_centered + mu_s) * valid_mask
-            hfc = (c_centered - lfc_centered) * valid_mask
-        else:
-            c_fft = torch.fft.rfft(c_masked, dim=1, norm='ortho')
-            freq_len = c_fft.shape[1]
-            w = min(self.omega_init, freq_len)
-            lfc_fft = c_fft.clone()
-            lfc_fft[:, w:, :] = 0
-            lfc = torch.fft.irfft(lfc_fft, n=L, dim=1, norm='ortho')
-            hfc = c_masked - lfc
-
+        # ---- Branch 2: Canonical-Scale Linear Spectral Encoder ----
+        lfc, hfc = self._spectral_filter(c_masked, valid_mask, c_bar)
         lfc_e = (lfc.pow(2).sum(dim=-1) * valid_mask.squeeze(-1)).sum(dim=-1)
         hfc_e = (hfc.pow(2).sum(dim=-1) * valid_mask.squeeze(-1)).sum(dim=-1)
-        hf_ratio = (hfc_e / (lfc_e + hfc_e + 1e-8)).unsqueeze(-1)  # [B, 1]
+        hf_ratio = (hfc_e / (lfc_e + hfc_e + 1e-8)).unsqueeze(-1)
 
         freq_comb = lfc + self.beta * hfc
         a2_full = self.freq_ln(c_masked + self.freq_drop(freq_comb))
@@ -172,10 +196,10 @@ class SAFAPlusLayer(nn.Module):
         diag['lfc_energy'] = lfc_e
         diag['hfc_energy'] = hfc_e
 
-        # ---- Sequence- & Spectrum-Adaptive Branch Fusion ----
+        # ---- Dual-Branch Fusion ----
         if self.use_dyn_gate:
-            gate_in = torch.cat([c_bar, norm_len, hf_ratio], dim=-1)  # [B, D+2]
-            gamma_dyn = torch.sigmoid(self.gamma_base_logit + self.gate_proj(gate_in))  # [B, 1]
+            gate_in = torch.cat([c_bar, norm_len, hf_ratio], dim=-1)
+            gamma_dyn = torch.sigmoid(self.gamma_base_logit + self.gate_proj(gate_in))
             diag['gamma'] = gamma_dyn.squeeze(-1)
             g = gamma_dyn if last_only else gamma_dyn.unsqueeze(1)
             x_hat = g * a1 + (1.0 - g) * a2
@@ -193,7 +217,7 @@ class SAFAPlusLayer(nn.Module):
 class SAFAPlus(SequentialModel):
     reader = 'SeqReader'
     runner = 'BaseRunner'
-    extra_log_args = ['gamma', 'omega', 'loss_type', 'use_pop_emb', 'use_smooth_fft']
+    extra_log_args = ['gamma', 'omega', 'loss_type', 'fft_mode', 'q_mode']
 
     @staticmethod
     def parse_model_args(parser):
@@ -204,11 +228,12 @@ class SAFAPlus(SequentialModel):
         parser.add_argument('--omega', type=int, default=5, help='Initial low-frequency cutoff omega.')
         parser.add_argument('--loss_type', type=str, default='focal', help='Loss: focal, ce, or bpr.')
         parser.add_argument('--focal_tau', type=float, default=6.0, help='Focusing parameter tau.')
-        parser.add_argument('--use_pop_emb', type=int, default=1, help='1=enable training-only log-popularity embedding.')
+        parser.add_argument('--fft_mode', type=str, default='csl100', help='Spectral filter: csl100, csl50, or orig.')
+        parser.add_argument('--q_mode', type=str, default='qk_linear', help='Attention projection: qk_linear or relu.')
         parser.add_argument('--use_head_alpha', type=int, default=1, help='1=per-head adaptive alpha_h.')
-        parser.add_argument('--use_dyn_gate', type=int, default=1, help='1=sequence-adaptive fusion gate gamma(S_t).')
-        parser.add_argument('--use_smooth_fft', type=int, default=1, help='1=mean-centered smooth spectral filter.')
-        parser.add_argument('--entmax_iter', type=int, default=25, help='Bisection iterations for alpha-entmax.')
+        parser.add_argument('--use_dyn_gate', type=int, default=1, help='1=sequence-adaptive fusion gate gamma(S).')
+        parser.add_argument('--use_attn_drop', type=int, default=1, help='1=apply dropout to attention weights.')
+        parser.add_argument('--entmax_iter', type=int, default=22, help='Bisection iterations for alpha-entmax.')
         parser.add_argument('--emb_dropout', type=float, default=-1.0, help='Embedding dropout (-1 uses dropout).')
         return SequentialModel.parse_model_args(parser)
 
@@ -222,23 +247,14 @@ class SAFAPlus(SequentialModel):
         self.omega = args.omega
         self.loss_type = args.loss_type
         self.focal_tau = args.focal_tau
-        self.use_pop_emb = bool(args.use_pop_emb)
+        self.fft_mode = args.fft_mode
+        self.q_mode = args.q_mode
         self.use_head_alpha = bool(args.use_head_alpha)
         self.use_dyn_gate = bool(args.use_dyn_gate)
-        self.use_smooth_fft = bool(args.use_smooth_fft)
+        self.use_attn_drop = bool(args.use_attn_drop)
         self.entmax_iter = args.entmax_iter
         self.emb_dropout = self.dropout if args.emb_dropout < 0 else args.emb_dropout
         self.len_range = torch.from_numpy(np.arange(self.max_his)).to(self.device)
-
-        # Compute leakage-free item popularity buckets strictly from training split
-        pop_buckets = np.zeros(self.item_num, dtype=np.int64)
-        if hasattr(corpus, 'data_df') and 'train' in corpus.data_df:
-            counts = corpus.data_df['train']['item_id'].value_counts()
-            for iid, cnt in counts.items():
-                if 0 < int(iid) < self.item_num:
-                    pop_buckets[int(iid)] = min(int(math.floor(math.log2(1.0 + cnt))) + 1, 15)
-        self.num_pop_buckets = 16
-        self.register_buffer('item_pop_bucket', torch.from_numpy(pop_buckets))
 
         self._define_params()
         self.apply(self.init_weights)
@@ -246,7 +262,6 @@ class SAFAPlus(SequentialModel):
             self.i_embeddings.weight[0].zero_()
             self.p_embeddings.weight[0].zero_()
             self.f_embeddings.weight[0].zero_()
-            self.pop_embeddings.weight[0].zero_()
             for blk in self.blocks:
                 nn.init.zeros_(blk.alpha_proj.bias)
                 if blk.use_dyn_gate:
@@ -257,7 +272,6 @@ class SAFAPlus(SequentialModel):
         self.i_embeddings = nn.Embedding(self.item_num, self.emb_size, padding_idx=0)
         self.p_embeddings = nn.Embedding(self.max_his + 1, self.emb_size, padding_idx=0)
         self.f_embeddings = nn.Embedding(self.max_his + 1, self.emb_size, padding_idx=0)
-        self.pop_embeddings = nn.Embedding(self.num_pop_buckets, self.emb_size, padding_idx=0)
         self.emb_ln = nn.LayerNorm(self.emb_size, eps=1e-12)
         self.emb_drop = nn.Dropout(self.emb_dropout)
 
@@ -269,9 +283,11 @@ class SAFAPlus(SequentialModel):
                 gamma_init=self.gamma,
                 omega_init=self.omega,
                 max_his=self.max_his,
+                fft_mode=self.fft_mode,
+                q_mode=self.q_mode,
                 use_head_alpha=self.use_head_alpha,
                 use_dyn_gate=self.use_dyn_gate,
-                use_smooth_fft=self.use_smooth_fft,
+                use_attn_drop=self.use_attn_drop,
                 entmax_iter=self.entmax_iter,
             )
             for _ in range(self.num_layers)
@@ -292,10 +308,6 @@ class SAFAPlus(SequentialModel):
         freq = self._within_seq_freq(history, valid_his)
 
         x = self.i_embeddings(history) + self.p_embeddings(position) + self.f_embeddings(freq)
-        if self.use_pop_emb:
-            pop_b = self.item_pop_bucket[history] * valid_his
-            x = x + self.pop_embeddings(pop_b)
-
         x = self.emb_drop(self.emb_ln(x)) * valid_mask
 
         causality = torch.tril(torch.ones((1, 1, L, L), device=history.device, dtype=torch.bool))
@@ -325,10 +337,14 @@ class SAFAPlus(SequentialModel):
         i_vectors = self.i_embeddings(i_ids)
         prediction = (his_vector[:, None, :] * i_vectors).sum(-1)
 
+        target = feed_dict.get('target_item', None)
+        if target is None and i_ids is not None:
+            target = i_ids[:, 0]
+
         return {
             'prediction': prediction.view(B, -1),
             'user_repr': his_vector,
-            'target_item': feed_dict.get('target_item', None),
+            'target_item': target,
         }
 
     def loss(self, out_dict):

@@ -15,7 +15,10 @@ from utils import utils
 from models.BaseModel import BaseModel
 from helpers.BaseRunner import BaseRunner
 
-import sklearn.metrics as sk_metrics
+try:
+	import sklearn.metrics as sk_metrics
+except ImportError:
+	sk_metrics = None
 
 class CTRRunner(BaseRunner):
 

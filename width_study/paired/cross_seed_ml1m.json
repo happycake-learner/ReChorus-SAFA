@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "ml1m",
+    "seed_a": 2024,
+    "seed_b": 2025,
+    "n": 978,
+    "flips": 570,
+    "flip_pct": 58.282208588957054,
+    "replacements": 3.3936605316973414,
+    "changed_set": 968
+  },
+  {
+    "dataset": "ml1m",
+    "seed_a": 2024,
+    "seed_b": 2026,
+    "n": 978,
+    "flips": 604,
+    "flip_pct": 61.75869120654397,
+    "replacements": 3.441717791411043,
+    "changed_set": 972
+  },
+  {
+    "dataset": "ml1m",
+    "seed_a": 2025,
+    "seed_b": 2026,
+    "n": 978,
+    "flips": 573,
+    "flip_pct": 58.58895705521472,
+    "replacements": 3.3977505112474438,
+    "changed_set": 966
+  }
+]

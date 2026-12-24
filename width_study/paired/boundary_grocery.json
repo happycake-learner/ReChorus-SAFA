@@ -2,6 +2,7 @@
   {
     "dataset": "grocery",
     "seed": 2024,
+    "mode": "kernel",
     "width": 16,
     "test_row": 7421,
     "ref_items": [
@@ -28,6 +29,34 @@
   {
     "dataset": "grocery",
     "seed": 2025,
+    "mode": "local_fft",
+    "width": 0,
+    "test_row": 3322,
+    "ref_items": [
+      3843,
+      1937,
+      494
+    ],
+    "new_items": [
+      3843,
+      494,
+      1937
+    ],
+    "ref_scores": [
+      5.155338287353516,
+      5.153177738189697,
+      5.153177738189697
+    ],
+    "new_scores": [
+      5.155338764190674,
+      5.1531782150268555,
+      5.153177261352539
+    ]
+  },
+  {
+    "dataset": "grocery",
+    "seed": 2025,
+    "mode": "kernel",
     "width": 24,
     "test_row": 3322,
     "ref_items": [
@@ -54,6 +83,7 @@
   {
     "dataset": "grocery",
     "seed": 2025,
+    "mode": "kernel",
     "width": 32,
     "test_row": 3322,
     "ref_items": [
@@ -80,6 +110,7 @@
   {
     "dataset": "grocery",
     "seed": 2025,
+    "mode": "kernel",
     "width": 0,
     "test_row": 3322,
     "ref_items": [
@@ -98,7 +129,7 @@
       5.153177738189697
     ],
     "new_scores": [
-      5.155338764190674,
+      5.155339241027832,
       5.153177738189697,
       5.153177261352539
     ]

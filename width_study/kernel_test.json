@@ -2,11 +2,11 @@
   "torch": "2.5.1+cu121",
   "cpu": "x86_64",
   "threads": 1,
-  "tests": [
+  "kernel_tests": [
     {
       "k": 5,
       "num_widths": 50,
-      "max_error": 1.5543122344752192e-15
+      "max_error": 1.3322676295501878e-15
     },
     {
       "k": 7,
@@ -14,21 +14,35 @@
       "max_error": 1.5543122344752192e-15
     }
   ],
-  "ms": [
+  "last_row_tests": [
     {
-      "width": 16,
-      "fft50": 1.8906488548964262,
-      "matrix": 0.09236715268343687
+      "k": 5,
+      "num_widths": 50,
+      "max_error": 5.551115123125783e-16
     },
     {
-      "width": 32,
-      "fft50": 2.680272958241403,
-      "matrix": 0.149412895552814
+      "k": 7,
+      "num_widths": 50,
+      "max_error": 7.771561172376096e-16
+    }
+  ],
+  "local_fft_tests": [
+    {
+      "k": 5,
+      "num_widths": 50,
+      "max_error": 0.0
     },
     {
-      "width": 50,
-      "fft50": 2.50360700301826,
-      "matrix": 0.3242996521294117
+      "k": 7,
+      "num_widths": 50,
+      "max_error": 0.0
+    }
+  ],
+  "csl_tests": [
+    {
+      "M": 100,
+      "num_lengths": 50,
+      "max_error": 0.0
     }
   ]
 }

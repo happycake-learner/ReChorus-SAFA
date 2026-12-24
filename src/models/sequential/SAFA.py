@@ -290,10 +290,14 @@ class SAFA(SequentialModel):
         i_vectors = self.i_embeddings(i_ids)
         prediction = (his_vector[:, None, :] * i_vectors).sum(-1)
 
+        target = feed_dict.get('target_item', None)
+        if target is None and i_ids is not None:
+            target = i_ids[:, 0]
+
         return {
             'prediction': prediction.view(B, -1),
             'user_repr': his_vector,
-            'target_item': feed_dict.get('target_item', None),
+            'target_item': target,
         }
 
     def loss(self, out_dict):

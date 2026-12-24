@@ -88,10 +88,14 @@ class NARM(SequentialModel):
         # Prediction Layer
         pred_vector = self.out(torch.cat((hidden_g, c_l), dim=1))
         prediction = (pred_vector[:, None, :] * i_vectors).sum(dim=-1)
+        target = feed_dict.get('target_item', None)
+        if target is None and i_ids is not None:
+            target = i_ids[:, 0]
+
         return {
             'prediction': prediction.view(feed_dict['batch_size'], -1),
             'user_repr': pred_vector,
-            'target_item': feed_dict.get('target_item', None)
+            'target_item': target
         }
 
     def loss(self, out_dict):

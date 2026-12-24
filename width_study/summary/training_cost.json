@@ -1,0 +1,6 @@
+{
+  "runs": 105,
+  "epochs": 3905,
+  "single_gpu_hours_including_validation": 45.35507597360372,
+  "epoch_training_hours": 44.081762076900084
+}

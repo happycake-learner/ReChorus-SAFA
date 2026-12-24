@@ -447,16 +447,16 @@ def run_single_experiment(run_id: str, model_name: str, dataset: str, corpus, ca
 
 
 def get_suite_jobs(suite: str):
-    """Define clean, controlled experimental suites."""
+    """Define clean, controlled, fully-converged experimental suites (epoch=60, early_stop=8)."""
     jobs = []
 
     g_common = dict(
         emb_size=64, history_max=50, dropout=0.5, lr=1e-3, l2=1e-5,
-        batch_size=512, eval_batch_size=512, epoch=45, early_stop=8, entmax_iter=22
+        batch_size=512, eval_batch_size=512, epoch=60, early_stop=8, entmax_iter=22
     )
     m_common = dict(
         emb_size=64, history_max=50, dropout=0.2, emb_dropout=0.0, lr=1.5e-3, l2=1e-5,
-        batch_size=2048, eval_batch_size=512, epoch=14, early_stop=4, entmax_iter=22
+        batch_size=2048, eval_batch_size=512, epoch=60, early_stop=8, entmax_iter=22
     )
 
     if suite == 'grocery_main':
@@ -476,35 +476,28 @@ def get_suite_jobs(suite: str):
                          {**g_common, 'num_layers': 2, 'num_heads': 2, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
             jobs.append((f'grocery_BSARec_ce_s{seed}', 'BSARec', 'Grocery_and_Gourmet_Food',
                          {**g_common, 'num_layers': 2, 'num_heads': 2, 'omega': 7, 'alpha_freq': 0.3, 'loss_type': 'ce', 'random_seed': seed}))
+            jobs.append((f'grocery_BSARec_focal_s{seed}', 'BSARec', 'Grocery_and_Gourmet_Food',
+                         {**g_common, 'num_layers': 2, 'num_heads': 2, 'omega': 7, 'alpha_freq': 0.3, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
+            jobs.append((f'grocery_SAFA_ce_s{seed}', 'SAFA', 'Grocery_and_Gourmet_Food',
+                         {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'ce', 'random_seed': seed}))
             jobs.append((f'grocery_SAFA_s{seed}', 'SAFA', 'Grocery_and_Gourmet_Food',
                          {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
+            jobs.append((f'grocery_SAFA_CSL_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food',
+                         {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0,
+                          'fft_mode': 'csl100', 'q_mode': 'relu', 'use_head_alpha': 0, 'use_dyn_gate': 0, 'use_attn_drop': 0, 'random_seed': seed}))
             jobs.append((f'grocery_SAFAPlus_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food',
                          {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0,
-                          'use_pop_emb': 1, 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_smooth_fft': 1, 'random_seed': seed}))
+                          'fft_mode': 'csl100', 'q_mode': 'qk_linear', 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_attn_drop': 1, 'random_seed': seed}))
 
     elif suite == 'grocery_ablation':
-        seed = 2024
-        base_safa = {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}
-        jobs.append(('grocery_SAFA_NS_s2024', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'use_sparse_sam': 0}))
-        jobs.append(('grocery_SAFA_NE_s2024', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'use_freq_enc': 0}))
-        jobs.append(('grocery_SAFA_NF_s2024', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'loss_type': 'ce'}))
-        jobs.append(('grocery_SAFA_NN_s2024', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'use_freq_emb': 0}))
-        jobs.append(('grocery_SAFA_NP_s2024', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'use_pos_emb': 0}))
-        base_plus = {**base_safa, 'use_pop_emb': 0, 'use_head_alpha': 0, 'use_dyn_gate': 0, 'use_smooth_fft': 0}
-        jobs.append(('grocery_SAFAPlus_onlyPop_s2024', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'use_pop_emb': 1}))
-        jobs.append(('grocery_SAFAPlus_onlyGateAlpha_s2024', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'use_head_alpha': 1, 'use_dyn_gate': 1}))
-        jobs.append(('grocery_SAFAPlus_onlySmoothFFT_s2024', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'use_smooth_fft': 1}))
-
-    elif suite == 'grocery_sens':
-        seed = 2024
-        base_safa = {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}
-        for g in [0.1, 0.3, 0.5, 0.7, 0.9]:
-            jobs.append((f'grocery_sens_gamma_{g}', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'gamma': g}))
-        for w in [1, 3, 5, 7, 9]:
-            jobs.append((f'grocery_sens_omega_{w}', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'omega': w}))
-        for tau in [0.0, 2.0, 4.0, 6.0, 8.0]:
-            lt = 'ce' if tau == 0.0 else 'focal'
-            jobs.append((f'grocery_sens_tau_{int(tau)}', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'loss_type': lt, 'focal_tau': tau}))
+        for seed in [2024, 2025, 2026]:
+            base_safa = {**g_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.7, 'omega': 7, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}
+            base_plus = {**base_safa, 'fft_mode': 'csl100', 'q_mode': 'qk_linear', 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_attn_drop': 1}
+            jobs.append((f'grocery_SAFA_NE_s{seed}', 'SAFA', 'Grocery_and_Gourmet_Food', {**base_safa, 'use_freq_enc': 0}))
+            jobs.append((f'grocery_SAFAPlus_noCSL_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'fft_mode': 'orig'}))
+            jobs.append((f'grocery_SAFAPlus_M50_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'fft_mode': 'csl50'}))
+            jobs.append((f'grocery_SAFAPlus_noQK_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'q_mode': 'relu', 'use_attn_drop': 0}))
+            jobs.append((f'grocery_SAFAPlus_noHG_s{seed}', 'SAFAPlus', 'Grocery_and_Gourmet_Food', {**base_plus, 'use_head_alpha': 0, 'use_dyn_gate': 0}))
 
     elif suite == 'ml1m_main':
         seeds = [2024, 2025, 2026]
@@ -523,24 +516,28 @@ def get_suite_jobs(suite: str):
                          {**m_common, 'num_layers': 2, 'num_heads': 2, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
             jobs.append((f'ml1m_BSARec_ce_s{seed}', 'BSARec', 'ML_1M_Seq',
                          {**m_common, 'num_layers': 2, 'num_heads': 2, 'omega': 5, 'alpha_freq': 0.1, 'loss_type': 'ce', 'random_seed': seed}))
+            jobs.append((f'ml1m_BSARec_focal_s{seed}', 'BSARec', 'ML_1M_Seq',
+                         {**m_common, 'num_layers': 2, 'num_heads': 2, 'omega': 5, 'alpha_freq': 0.1, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
+            jobs.append((f'ml1m_SAFA_ce_s{seed}', 'SAFA', 'ML_1M_Seq',
+                         {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'ce', 'random_seed': seed}))
             jobs.append((f'ml1m_SAFA_s{seed}', 'SAFA', 'ML_1M_Seq',
                          {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}))
+            jobs.append((f'ml1m_SAFA_CSL_s{seed}', 'SAFAPlus', 'ML_1M_Seq',
+                         {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'focal', 'focal_tau': 6.0,
+                          'fft_mode': 'csl100', 'q_mode': 'relu', 'use_head_alpha': 0, 'use_dyn_gate': 0, 'use_attn_drop': 0, 'random_seed': seed}))
             jobs.append((f'ml1m_SAFAPlus_s{seed}', 'SAFAPlus', 'ML_1M_Seq',
                          {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'focal', 'focal_tau': 6.0,
-                          'use_pop_emb': 1, 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_smooth_fft': 1, 'random_seed': seed}))
+                          'fft_mode': 'csl100', 'q_mode': 'qk_linear', 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_attn_drop': 1, 'random_seed': seed}))
 
     elif suite == 'ml1m_ablation':
-        seed = 2024
-        base_safa = {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}
-        jobs.append(('ml1m_SAFA_NS_s2024', 'SAFA', 'ML_1M_Seq', {**base_safa, 'use_sparse_sam': 0}))
-        jobs.append(('ml1m_SAFA_NE_s2024', 'SAFA', 'ML_1M_Seq', {**base_safa, 'use_freq_enc': 0}))
-        jobs.append(('ml1m_SAFA_NF_s2024', 'SAFA', 'ML_1M_Seq', {**base_safa, 'loss_type': 'ce'}))
-        jobs.append(('ml1m_SAFA_NN_s2024', 'SAFA', 'ML_1M_Seq', {**base_safa, 'use_freq_emb': 0}))
-        jobs.append(('ml1m_SAFA_NP_s2024', 'SAFA', 'ML_1M_Seq', {**base_safa, 'use_pos_emb': 0}))
-        base_plus = {**base_safa, 'use_pop_emb': 0, 'use_head_alpha': 0, 'use_dyn_gate': 0, 'use_smooth_fft': 0}
-        jobs.append(('ml1m_SAFAPlus_onlyPop_s2024', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'use_pop_emb': 1}))
-        jobs.append(('ml1m_SAFAPlus_onlyGateAlpha_s2024', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'use_head_alpha': 1, 'use_dyn_gate': 1}))
-        jobs.append(('ml1m_SAFAPlus_onlySmoothFFT_s2024', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'use_smooth_fft': 1}))
+        for seed in [2024, 2025, 2026]:
+            base_safa = {**m_common, 'num_layers': 2, 'num_heads': 2, 'gamma': 0.9, 'omega': 5, 'loss_type': 'focal', 'focal_tau': 6.0, 'random_seed': seed}
+            base_plus = {**base_safa, 'fft_mode': 'csl100', 'q_mode': 'qk_linear', 'use_head_alpha': 1, 'use_dyn_gate': 1, 'use_attn_drop': 1}
+            jobs.append((f'ml1m_SAFA_NE_s{seed}', 'SAFA', 'ML_1M_Seq', {**base_safa, 'use_freq_enc': 0}))
+            jobs.append((f'ml1m_SAFAPlus_noCSL_s{seed}', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'fft_mode': 'orig'}))
+            jobs.append((f'ml1m_SAFAPlus_M50_s{seed}', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'fft_mode': 'csl50'}))
+            jobs.append((f'ml1m_SAFAPlus_noQK_s{seed}', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'q_mode': 'relu', 'use_attn_drop': 0}))
+            jobs.append((f'ml1m_SAFAPlus_noHG_s{seed}', 'SAFAPlus', 'ML_1M_Seq', {**base_plus, 'use_head_alpha': 0, 'use_dyn_gate': 0}))
     else:
         raise ValueError(f'Unknown suite: {suite}')
     return jobs
